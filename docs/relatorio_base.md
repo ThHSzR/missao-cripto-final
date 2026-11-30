@@ -12,11 +12,21 @@ No cenário proposto, o SecureDocs transmite informações sigilosas sem proteç
 
 {{PARTE_THIAGO}}
 
-## 4. Documentação do código, resultados e integração — Mateus (estrutura pendente)
+## 4. Documentação do código, resultados e integração — Mateus
 
-Arquivos atuais: `rsa.py` (primitivas funcionais), `demo_thiago.py` (exemplo com chaves fixas), `tests/test_rsa_thiago.py` (11 testes locais); `keygen.py`, `main.py`, `test_rsa.py` e `rsa_library.py` ainda são esqueletos. A demonstração de Thiago produz `m=65`, `c=2790`, `m recuperada=65`. O teste percorre os 3.233 representantes inteiros do módulo do exemplo.
+O programa `main.py` chama `gerar_chaves(61, 53, 17, verbose=True)` para gerar o par de chaves. Em seguida, usa a chave pública para cifrar um inteiro e um texto e usa a chave privada para recuperar as duas entradas. O programa compara os resultados com os valores originais e termina com erro se houver divergência. Os parâmetros fixos permitem repetir a demonstração com a mesma saída.
 
-**Pendente — Mateus:** integrar a geração de chaves, organizar a execução conjunta, realizar testes de ponta a ponta, registrar ambiente e resultados finais. Os números acima são da parte isolada de Thiago, não de uma integração do grupo.
+No teste numérico, o módulo foi 3233, φ(n) foi 3120 e a geração produziu as chaves (17, 3233) e (2753, 3233). A cifragem de 65 produziu 2790, e a decifragem devolveu 65. No teste textual, “Olá, Bob!” produziu dez cifras, uma por byte UTF-8. O caractere “á” ocupa dois bytes. A decifragem reconstituiu o texto com o acento e a pontuação.
+
+A verificação foi executada em Linux com Python 3.14.4, sem dependências externas. Os cinco testes de integração passaram. Eles cobrem o vetor de referência, texto UTF-8 com outro par de chaves, valores de fronteira e múltiplos dos primos, entrada fora do intervalo e rejeição de primos iguais. Os 11 testes de regressão de `rsa.py` também passaram.
+
+```text
+python3 main.py
+python3 -m unittest -v test_rsa
+python3 -m unittest discover -s tests -v
+```
+
+O experimento valida a recuperação das entradas com o par gerado. Os primos pequenos e a cifragem determinística por byte restringem o exemplo à finalidade didática. No cenário do SecureDocs, Alice também precisa autenticar a chave pública de Bob antes de usá-la.
 
 ## 5. Comparação com biblioteca real — Marini (estrutura pendente)
 
@@ -26,7 +36,7 @@ Comparar, após implementação, o RSA de livro-texto com um esquema de bibliote
 
 ## 6. Conclusão — Marini (provisória)
 
-A parte implementada demonstra a reversibilidade matemática da cifragem RSA no exemplo de números pequenos. Isso não estabelece confidencialidade prática no SecureDocs. Para o cenário de Mallory, a autenticidade da chave pública é essencial; proteção de documentos reais também exige mecanismos adicionais. A conclusão final depende da comparação com biblioteca e da integração ainda pendentes.
+A parte implementada demonstra a reversibilidade matemática da cifragem RSA no exemplo de números pequenos. Isso não estabelece confidencialidade prática no SecureDocs. Para o cenário de Mallory, a autenticidade da chave pública é essencial; proteção de documentos reais também exige mecanismos adicionais. A conclusão final depende da comparação com biblioteca.
 
 ## 7. Referências bibliográficas — lista inicial a completar
 
@@ -47,3 +57,11 @@ TECHSECURE/SECUREDOCS. *Missão 4 — O problema da distribuição de chaves*. E
 ## Apêndice C — Geração de chaves implementada por Guilherme: keygen.py
 
 {{CODIGO_KEYGEN}}
+
+## Apêndice D — Demonstração integrada: main.py
+
+{{CODIGO_MAIN}}
+
+## Apêndice E — Testes de integração: test_rsa.py
+
+{{CODIGO_TESTES_INTEGRACAO}}
