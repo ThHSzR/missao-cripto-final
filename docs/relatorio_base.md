@@ -8,11 +8,7 @@ No cenário proposto, o SecureDocs transmite informações sigilosas sem proteç
 
 **Pendente — Nicole:** revisar contexto, objetivos, escopo e formatação final conforme orientações da disciplina.
 
-## 2. Referencial teórico e geração de chaves — Guilherme (estrutura pendente)
-
-O RSA educacional começa por dois primos distintos `p` e `q`, forma `n=pq` e calcula `φ(n)=(p−1)(q−1)`. Escolhe `e` coprimo a `φ(n)` e encontra `d` tal que `ed ≡ 1 (mod φ(n))`. A chave pública é `(e,n)` e a privada é `(d,n)`. Na demonstração usa-se `p=61`, `q=53`, `n=3233`, `φ(n)=3120`, `e=17`, `d=2753`.
-
-**Pendente — Guilherme:** apresentar escolha/validação de primos, algoritmo de Euclides para `mdc(e,φ(n))`, Euclides estendido ou equivalente para o inverso `d`, justificativa formal e implementação/testes de `keygen.py`. A descrição acima apenas estabelece a interface necessária para a parte seguinte.
+{{PARTE_GUILHERME}}
 
 {{PARTE_THIAGO}}
 
@@ -47,3 +43,7 @@ TECHSECURE/SECUREDOCS. *Missão 4 — O problema da distribuição de chaves*. E
 ## Apêndice B — Demonstração isolada: demo_thiago.py
 
 {{CODIGO_DEMO}}
+
+## Apêndice C — Geração de chaves implementada por Guilherme: keygen.py
+
+{{CODIGO_KEYGEN}}

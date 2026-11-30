@@ -31,8 +31,10 @@ def montar_markdown() -> str:
     parte = parte.replace("## Referência", "### 3.10. Referência", 1)
     parte = parte.replace("# Parte de Thiago — cifragem e decifragem RSA", "## 3. Cifragem e decifragem RSA — Thiago (concluída)", 1)
     for marcador, conteudo in {
+        "{{PARTE_GUILHERME}}": (DOCS / "parte_guilherme.md").read_text(encoding="utf-8").rstrip(),
         "{{PARTE_THIAGO}}": parte,
         "{{CODIGO_RSA}}": "```python\n" + (ROOT / "rsa.py").read_text(encoding="utf-8").rstrip() + "\n```",
+        "{{CODIGO_KEYGEN}}": "```python\n" + (ROOT / "keygen.py").read_text(encoding="utf-8").rstrip() + "\n```",
         "{{CODIGO_DEMO}}": "```python\n" + (ROOT / "demo_thiago.py").read_text(encoding="utf-8").rstrip() + "\n```",
     }.items():
         modelo = modelo.replace(marcador, conteudo)
