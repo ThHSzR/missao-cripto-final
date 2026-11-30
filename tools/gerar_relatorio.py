@@ -35,6 +35,8 @@ def montar_markdown() -> str:
         "{{PARTE_THIAGO}}": parte,
         "{{CODIGO_RSA}}": "```python\n" + (ROOT / "rsa.py").read_text(encoding="utf-8").rstrip() + "\n```",
         "{{CODIGO_KEYGEN}}": "```python\n" + (ROOT / "keygen.py").read_text(encoding="utf-8").rstrip() + "\n```",
+        "{{CODIGO_MAIN}}": "```python\n" + (ROOT / "main.py").read_text(encoding="utf-8").rstrip() + "\n```",
+        "{{CODIGO_TESTES_INTEGRACAO}}": "```python\n" + (ROOT / "test_rsa.py").read_text(encoding="utf-8").rstrip() + "\n```",
         "{{CODIGO_DEMO}}": "```python\n" + (ROOT / "demo_thiago.py").read_text(encoding="utf-8").rstrip() + "\n```",
     }.items():
         modelo = modelo.replace(marcador, conteudo)
