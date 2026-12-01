@@ -38,8 +38,11 @@ def montar_markdown() -> str:
         "{{CODIGO_MAIN}}": "```python\n" + (ROOT / "main.py").read_text(encoding="utf-8").rstrip() + "\n```",
         "{{CODIGO_TESTES_INTEGRACAO}}": "```python\n" + (ROOT / "test_rsa.py").read_text(encoding="utf-8").rstrip() + "\n```",
         "{{CODIGO_DEMO}}": "```python\n" + (ROOT / "demo_thiago.py").read_text(encoding="utf-8").rstrip() + "\n```",
+        "{{CODIGO_RSA_LIBRARY}}": "```python\n" + (ROOT / "rsa_library.py").read_text(encoding="utf-8").rstrip() + "\n```",
     }.items():
         modelo = modelo.replace(marcador, conteudo)
+    if re.search(r"\{\{[A-Z_]+\}\}", modelo):
+        raise ValueError("O relatório contém marcadores não preenchidos")
     destino = DOCS / "relatorio_missao4.md"
     destino.write_text(modelo.rstrip() + "\n", encoding="utf-8")
     return modelo
@@ -63,6 +66,8 @@ def registrar_fontes() -> None:
 
 def texto_inline(texto: str) -> str:
     texto = re.sub(r"\[([^]]+)\]\(([^)]+)\)", r"\1 (\2)", texto)
+    texto = re.sub(r"\\text\{([^}]+)\}", r"\1", texto)
+    texto = texto.replace("\\varphi", "φ").replace("\\cdot", "·").replace("$", "")
     texto = html.escape(texto)
     texto = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", texto)
     texto = re.sub(r"\*(.+?)\*", r"<i>\1</i>", texto)
@@ -106,6 +111,18 @@ def gerar_pdf(markdown: str) -> None:
             nivel = len(linha) - len(linha.lstrip("#"))
             chave = "h1" if nivel == 1 else "h2" if nivel == 2 else "h3"
             story.append(Paragraph(texto_inline(linha[nivel:].strip()), styles[chave]))
+        elif linha.startswith("|"):
+            fechar_paragrafo()
+            colunas = [coluna.strip() for coluna in linha.strip().strip("|").split("|")]
+            if len(colunas) == 3 and not all(re.fullmatch(r":?-{3,}:?", coluna) for coluna in colunas):
+                if colunas[0] != "Critério":
+                    conteudo = (f"<b>{texto_inline(colunas[0])}</b><br/>"
+                                f"Didático: {texto_inline(colunas[1])}<br/>"
+                                f"Biblioteca: {texto_inline(colunas[2])}")
+                    story.append(Paragraph(conteudo, styles["body"]))
+        elif re.match(r"^(?:\d+\.|-)\s", linha):
+            fechar_paragrafo()
+            story.append(Paragraph(texto_inline(linha.strip()), styles["body"]))
         elif not linha.strip():
             fechar_paragrafo()
         else:

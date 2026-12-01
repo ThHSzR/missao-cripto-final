@@ -1,89 +1,83 @@
 # Missão 4 — Criptografia assimétrica no SecureDocs
 
-Repositório de trabalho da equipe para a **Missão 4: o problema da distribuição de chaves**, do estudo de caso SecureDocs/TechSecure. O enunciado pede explicar a geração de chaves RSA, implementar uma versão educacional com números pequenos, compará-la posteriormente com uma biblioteca criptográfica real e apresentar os artefatos em 20 minutos.
+Projeto da equipe para a **Missão 4: o problema da distribuição de chaves** do caso SecureDocs/TechSecure. Alice precisa se comunicar com Bob sem uma chave secreta compartilhada previamente, enquanto Mallory controla a rede. O foco da missão é compreender o RSA, implementar uma versão educacional com números pequenos e compará-la com uma biblioteca criptográfica real.
 
-> **Estado atual:** a geração de chaves, a cifragem, a decifragem e a integração do RSA didático estão implementadas e testadas; o relatório em PDF é um **rascunho parcial**, ainda não é a entrega final do grupo.
+> **Estado em 30/11/2026:** geração de chaves, cifragem/decifragem, demonstração integrada e comparação com `cryptography` estão implementadas. O relatório existe em Markdown e PDF, mas **a introdução e a formatação final de Nicole ainda precisam de revisão**. O roteiro coletivo distribui 20 minutos; slides e ensaio não foram verificados. Este repositório não implementa o sistema SecureDocs completo.
 
-## Entregas e responsáveis
+## Responsabilidades e estado observado
 
-| Integrante | Documento | Código e prática | Estado |
+| Integrante | Documento | Código/prática | Estado |
 | --- | --- | --- | --- |
-| Nicole | Introdução e contextualização; organização e formatação final | Revisão da unidade do relatório | Pendente de revisão/autoria |
-| Guilherme | Referencial teórico e fundamentos matemáticos: `p`, `q`, `n`, `φ(n)`, `e`, `d` | `keygen.py`: geração das chaves | Implementado |
-| Thiago | Descrição matemática e didática da cifragem e decifragem | `rsa.py`, `demo_thiago.py`, `tests/test_rsa_thiago.py` | **Concluído e testado** |
-| Mateus | Documentação do código, resultados e demonstração | `main.py`, `test_rsa.py`: integração e testes do conjunto | **Concluído e testado** |
-| Marini | Comparação com biblioteca, conclusão e referências finais | `rsa_library.py`: implementação com biblioteca real | Esqueleto |
+| Nicole | Introdução, contextualização e revisão/formatação final | Consolidar o documento | Introdução em rascunho; revisão final pendente |
+| Guilherme | Referencial teórico e matemática da geração de chaves | `keygen.py`, `tests/test_keygen.py` | Implementado; 14 testes passaram |
+| Thiago | Descrição matemática e didática da cifragem/decifragem | `rsa.py`, `demo_thiago.py`, `tests/test_rsa_thiago.py` | Implementado; 11 testes passaram |
+| Mateus | Documentação da integração e resultados | `main.py`, `test_rsa.py` | Implementado; 5 testes de integração passaram |
+| Marini | Comparação, conclusão e referências | `rsa_library.py` com `cryptography` | Implementado; demonstração executada localmente; revisão final do texto ainda é coletiva |
 
-Os nomes são os informados para a divisão do trabalho. Os arquivos pendentes lançam `NotImplementedError` ou contêm apenas instruções, para que ninguém confunda planejamento com funcionalidade entregue.
+Os resultados acima foram conferidos no código atual, não indicam que o documento e a apresentação já estejam prontos para entrega.
 
-## Arquivos
+## Conferência do enunciado da Missão 4
 
-```text
-.
-├── README.md
-├── rsa.py                         # Thiago: RSA didático funcional
-├── demo_thiago.py                 # Exemplo isolado, sem depender de keygen.py
-├── tests/test_rsa_thiago.py       # Testes da parte de Thiago
-├── keygen.py                      # Guilherme: geração de chaves
-├── main.py                        # Mateus: demonstração integrada
-├── test_rsa.py                    # Mateus: testes de integração
-├── rsa_library.py                 # Marini: esqueleto
-└── docs/
-    ├── parte_thiago.md           # Texto completo de Thiago, pronto para revisão
-    ├── relatorio_missao4.md       # Rascunho parcial do relatório exigido
-    ├── relatorio_missao4.pdf      # Mesmo rascunho em formato de entrega
-    └── roteiro_apresentacao.md    # Divisão sugerida dos 20 minutos
-```
+| Requisito | Evidência no repositório | Situação |
+| --- | --- | --- |
+| Escolha de `p` e `q`; cálculo de `n`, `φ(n)`, `e`, `d`; chaves pública/privada | `keygen.py`, `docs/parte_guilherme.md` | Implementado e testado com números pequenos |
+| Cifragem e decifragem RSA | `rsa.py`, `docs/parte_thiago.md` | Implementado e testado |
+| Versão educacional do RSA | `main.py` integra `keygen.py` e `rsa.py` | Demonstração e testes de integração passaram |
+| Comparação com biblioteca real | `rsa_library.py`, seção 5 do relatório | Código e análise presentes; demonstração com RSA-OAEP executada |
+| Documento em PDF ou DOCX com introdução, teoria, algoritmos, código, conclusão e referências | `docs/relatorio_missao4.pdf` e fontes Markdown | Estrutura e conteúdo presentes; introdução/formatação final ainda dependem de revisão |
+| Apresentação de 20 minutos com os artefatos | `docs/roteiro_apresentacao.md` | Distribuição de tempo presente; slides e ensaio não verificados |
 
-## Executar o RSA didático
+## Executar e testar
 
-Requer Python **3.10 ou superior**. Não há dependências externas para o RSA didático nem para os testes.
+Requer **Python 3.10+**. A implementação educacional usa somente a biblioteca padrão:
 
 ```powershell
 python main.py
+python demo_thiago.py
 python -m unittest -v test_rsa
 python -m unittest discover -s tests -v
 ```
 
-Em Linux/macOS, use `python3` se `python` não apontar para Python 3.10+. O exemplo usa `p=61`, `q=53`, `n=3233`, `φ(n)=3120`, `e=17`, `d=2753`: `m=65` resulta em `c=2790` e volta a `65`.
+Para a comparação com biblioteca, instale a dependência em um ambiente virtual e execute separadamente:
 
-API de `rsa.py`:
-
-```python
-from rsa import cifrar, decifrar, cifrar_texto, decifrar_texto
-
-chave_publica = (17, 3233)  # (e, n)
-chave_privada = (2753, 3233) # (d, n)
-
-cifra = cifrar(65, chave_publica)                    # 2790
-mensagem = decifrar(cifra, chave_privada)            # 65
-cifras = cifrar_texto("Olá", chave_publica)          # lista por byte UTF-8
-texto = decifrar_texto(cifras, chave_privada)         # "Olá"
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements-library.txt
+.\.venv\Scripts\python rsa_library.py
 ```
 
-`cifrar` e `decifrar` aceitam somente inteiros no intervalo `0 <= valor < n`. As funções de texto exigem `n > 255` e cifram cada byte UTF-8 separadamente, apenas para visualizar o mecanismo. Entradas ou chaves estruturalmente inválidas geram exceção. **A implementação não verifica se a chave foi gerada corretamente**; essa responsabilidade pertence a `keygen.py`.
+Em Linux/macOS, ative o ambiente virtual com `. .venv/bin/activate` e use `python` (ou `python3`, conforme a instalação). O `main.py` demonstra o RSA didático; a comparação com biblioteca é um programa independente.
 
-## Integração
+**Validação observada em 30/11/2026:** `python -m unittest discover -s tests -v` passou com **25 testes** (14 de geração de chaves e 11 de cifragem/decifragem); `python -m unittest -v test_rsa` passou com **5 testes**; `python main.py` recuperou `65` e `"Olá, Bob!"`. A execução de `rsa_library.py` passou com `cryptography 50.0.2` em Python 3.12.14: confirmou a ida e volta, cifras diferentes para a mesma entrada, limite de 190 bytes, rejeição de 191 bytes e de cifra adulterada. Os tempos numéricos do relatório são registros de outra execução e **não são benchmark comparável**.
 
-1. `keygen.py` gera as chaves RSA.
-2. `main.py` usa as chaves geradas para cifrar e decifrar um inteiro e um texto UTF-8. `test_rsa.py` verifica a integração e `demo_thiago.py` oferece um exemplo isolado com chaves fixas.
-3. Marini implementa `rsa_library.py` com uma biblioteca mantida, chaves de tamanho apropriado e **RSA-OAEP**; documenta versão, parâmetros, tratamento de erros e comparação de segurança/comportamento. O exemplo didático por byte não deve ser apresentado como equivalente à biblioteca.
-4. Nicole reúne, revisa e formata as seções. A equipe fecha a conclusão, as referências e o PDF final; ensaia o roteiro de 20 minutos.
+## Exemplo e interfaces
 
-## Limites de segurança e escopo
+Para `p=61`, `q=53`: `n=3233`, `φ(n)=3120`, `e=17` e `d=2753`. A chave pública é `(17,3233)` e a privada `(2753,3233)`. O programa calcula `65 → 2790 → 65`.
 
-Este é **RSA de livro-texto**: sem padding, determinístico e maleável. As chaves pequenas podem ser fatoradas facilmente. O modo por byte revela padrões. Não use este código para proteger documentos, senhas, mensagens ou chaves reais.
+`keygen.gerar_chaves(p, q, e)` devolve `((e, n), (d, n))`. `rsa.cifrar(m, chave_publica)` e `rsa.decifrar(c, chave_privada)` operam em inteiros no intervalo `0 ≤ valor < n`. `rsa.cifrar_texto` e `rsa.decifrar_texto` codificam texto em UTF-8 e tratam cada byte separadamente, exigindo `n > 255`. `rsa_library.py` usa RSA-2048, OAEP/MGF1 com SHA-256 e um único bloco de bytes; não há equivalência de segurança entre os dois programas.
 
-A chave pública de Bob precisa ser **autenticada**. Se Mallory puder substituí-la, Alice pode cifrar para Mallory sem perceber. RSA sozinho também não comprova autoria nem integridade. Uma arquitetura real para o SecureDocs precisa de gerenciamento de chaves, criptografia híbrida autenticada para documentos, assinaturas quando houver exigência de autenticidade/não repúdio, autenticação de usuários e transporte seguro; essas integrações estão fora do código pronto nesta etapa.
+## Arquivos principais
 
-Referência normativa para distinguir a primitiva RSA dos esquemas seguros: [RFC 8017, seções 5 e 7](https://www.rfc-editor.org/rfc/rfc8017.html).
+```text
+rsa.py, demo_thiago.py, tests/test_rsa_thiago.py     Parte de Thiago
+keygen.py, tests/test_keygen.py                       Parte de Guilherme
+main.py, test_rsa.py                                 Integração de Mateus
+rsa_library.py, requirements-library.txt             Comparação de Marini
+docs/parte_thiago.md, docs/parte_guilherme.md        Textos individuais
+docs/relatorio_base.md                               Fonte editável do relatório
+docs/relatorio_missao4.md, docs/relatorio_missao4.pdf Relatório gerado
+docs/roteiro_apresentacao.md                         Divisão dos 20 minutos
+tools/gerar_relatorio.py                             Gerador do Markdown e PDF
+```
 
-## Critérios ainda pendentes da missão
+Para atualizar o relatório depois de editar as fontes ou o código, instale `reportlab` no Python usado para gerar o PDF e execute `python tools/gerar_relatorio.py`. Confira visualmente o PDF antes da entrega. Os arquivos `docs/relatorio_missao4.md` e `.pdf` são gerados a partir de `docs/relatorio_base.md`, dos textos individuais e dos módulos atuais.
 
-- Comparação executada com biblioteca real por Marini.
-- Revisão da introdução, conclusão, bibliografia e formatação final pela equipe.
-- Apresentação preparada e ensaiada em 20 minutos.
+## Limites de segurança
 
-O [texto de Thiago](docs/parte_thiago.md), o [relatório parcial](docs/relatorio_missao4.md) e o [roteiro](docs/roteiro_apresentacao.md) dão base concreta para fechar esses itens. O PDF é gerado pelo script `tools/gerar_relatorio.py` a partir do Markdown e do código atual.
+O RSA educacional é **de livro-texto**: usa primos pequenos, não tem padding, é determinístico e cifra bytes isolados. Não protege documentos reais. A chave pública de Bob também precisa ser autenticada; caso contrário, Mallory pode substituí-la. A demonstração de `rsa_library.py` cobre RSA-OAEP para mensagens curtas, mas não implementa criptografia híbrida, assinaturas digitais, distribuição autenticada de chaves ou o SecureDocs completo. A arquitetura discutida no relatório é uma proposta, não um sistema implantado. Consulte a [RFC 8017](https://www.rfc-editor.org/rfc/rfc8017.html) para as primitivas RSA e RSAES-OAEP.
 
-Para atualizar o PDF depois de editar essas fontes, instale `reportlab` no ambiente de geração e execute `python tools/gerar_relatorio.py`. A execução normal da demonstração e dos testes não precisa dessa biblioteca.
+## Antes da entrega coletiva
+
+- Nicole: revisar e finalizar introdução, unidade textual, referências e formatação do PDF.
+- Equipe: conferir autoria, conteúdo e fontes bibliográficas do relatório gerado.
+- Equipe: preparar slides, executar as demonstrações em máquina de apresentação e ensaiar os 20 minutos.

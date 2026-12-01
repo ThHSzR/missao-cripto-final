@@ -1,6 +1,6 @@
 # Roteiro sugerido — 20 minutos
 
-**Estado:** roteiro de divisão de tempo, ainda sem slides finalizados. Ajustar após as partes pendentes serem implementadas e medidas.
+**Estado em 30/11/2026:** divisão de 20 minutos; código e demonstrações técnicas executados. Slides, ensaio e revisão final do PDF ainda não foram verificados.
 
 1. **Nicole — 3 min:** cenário SecureDocs, ameaças e problema de Alice, Bob e Mallory.
 2. **Guilherme — 4 min:** escolha de `p`, `q`; cálculo de `n`, `φ(n)`, `e`, `d`; chaves pública e privada. Mostrar os valores gerados no exemplo.
@@ -9,7 +9,7 @@
 5. **Marini — 3 min:** comparação executada com biblioteca real, diferenças de segurança e desempenho sob condições declaradas, conclusão.
 6. **Equipe — 1 min:** síntese e perguntas imediatas.
 
-Artefatos a exibir: relatório em PDF revisado, código do repositório, demonstração executada e resultados de testes. Os itens dependentes de colegas estão pendentes e não devem ser narrados como executados antes da validação.
+Artefatos a exibir: PDF revisado pela equipe, código do repositório, demonstrações executadas e resultados de testes. Antes da apresentação, conferir a versão do `main`, os comandos no computador usado e o tempo total do grupo.
 
 ## Demonstração prática de Mateus — 4 minutos
 
