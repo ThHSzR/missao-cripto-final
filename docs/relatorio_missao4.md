@@ -307,13 +307,13 @@ Entretanto, a comparação experimental com a biblioteca `cryptography 50.0.2` d
 
 Por fim, o cenário de ameaça controlado por Mallory evidencia que o RSA isolado não resolve completamente o problema de segurança. Se Mallory interceptar a comunicação inicial e substituir a chave pública de Bob pela sua própria (ataque *Man-in-the-Middle*), Alice cifrará o documento para o invasor sem perceber. Portanto, para garantir confidencialidade, integridade, autenticidade e não repúdio no SecureDocs, o uso de RSA-OAEP na troca de chaves precisa ser complementado por **autenticação de chaves públicas** (via certificados digitais e infraestrutura de chaves públicas — PKI) e por **assinaturas digitais**, garantindo que Alice saiba com certeza que a chave pertence a Bob e que nenhum documento foi alterado em trânsito.
 
-## 7. Referências bibliográficas
+## 7. Referências bibliográficas — lista inicial a completar
 
-BARKER, E. *Recommendation for Key Management: Part 1 – General*. NIST Special Publication 800-57 Part 1 Rev. 5. Gaithersburg: National Institute of Standards and Technology, 2020. Disponível em: https://doi.org/10.6028/NIST.SP.800-57pt1r5. Acesso em: 30 nov. 2026.
+BARKER, E. *Recommendation for Key Management: Part 1 – General*. NIST Special Publication 800-57 Part 1 Rev. 5. Gaithersburg: National Institute of Standards and Technology, 2020. Disponível em: https://doi.org/10.6028/NIST.SP.800-57pt1r5. Acesso em: 29 nov. 2026.
 
 DIFFIE, W.; HELLMAN, M. New directions in cryptography. *IEEE Transactions on Information Theory*, v. 22, n. 6, p. 644–654, 1976.
 
-MORIARTY, K. et al. *PKCS #1: RSA Cryptography Specifications Version 2.2*. RFC 8017, 2016. Disponível em: https://www.rfc-editor.org/rfc/rfc8017.html. Acesso em: 30 nov. 2026.
+MORIARTY, K. et al. *PKCS #1: RSA Cryptography Specifications Version 2.2*. RFC 8017, 2016. Disponível em: https://www.rfc-editor.org/rfc/rfc8017.html. Acesso em: 29 nov. 2026.
 
 O CRIPTOSSISTEMA RSA – Rivest, Shamir e Adleman. Material de aula (slides). Pontifícia Universidade Católica de Goiás.
 
@@ -324,14 +324,6 @@ RIVEST, R. L.; SHAMIR, A.; ADLEMAN, L. A method for obtaining digital signatures
 STALLINGS, W. *Criptografia e segurança de redes*: princípios e práticas. 6. ed. São Paulo: Pearson Education do Brasil, 2015.
 
 TECHSECURE/SECUREDOCS. *Missão 4 — O problema da distribuição de chaves*. Enunciado `4_M_PBL_Assimetrica.pdf`, material fornecido pela disciplina, 2026.
-
-## 7. Referências bibliográficas — lista inicial a completar
-
-MORIARTY, K. et al. *PKCS #1: RSA Cryptography Specifications Version 2.2*. RFC 8017, 2016. Disponível em: https://www.rfc-editor.org/rfc/rfc8017.html. Acesso em: 30 nov. 2026.
-
-TECHSECURE/SECUREDOCS. *Missão 4 — O problema da distribuição de chaves*. Enunciado `4_M_PBL_Assimetrica.pdf`, material fornecido pela disciplina, sem dados editoriais informados.
-
-**Pendente — Marini/equipe:** ampliar as referências realmente usadas e uniformizar o formato exigido pelo curso.
 
 ## Apêndice A — Código completo implementado por Thiago: rsa.py
 
