@@ -307,7 +307,7 @@ Entretanto, a comparação experimental com a biblioteca `cryptography 50.0.2` d
 
 Por fim, o cenário de ameaça controlado por Mallory evidencia que o RSA isolado não resolve completamente o problema de segurança. Se Mallory interceptar a comunicação inicial e substituir a chave pública de Bob pela sua própria (ataque *Man-in-the-Middle*), Alice cifrará o documento para o invasor sem perceber. Portanto, para garantir confidencialidade, integridade, autenticidade e não repúdio no SecureDocs, o uso de RSA-OAEP na troca de chaves precisa ser complementado por **autenticação de chaves públicas** (via certificados digitais e infraestrutura de chaves públicas — PKI) e por **assinaturas digitais**, garantindo que Alice saiba com certeza que a chave pertence a Bob e que nenhum documento foi alterado em trânsito.
 
-## 7. Referências bibliográficas — lista inicial a completar
+## 7. Referências bibliográficas 
 
 BARKER, E. *Recommendation for Key Management: Part 1 – General*. NIST Special Publication 800-57 Part 1 Rev. 5. Gaithersburg: National Institute of Standards and Technology, 2020. Disponível em: https://doi.org/10.6028/NIST.SP.800-57pt1r5. Acesso em: 29 nov. 2026.
 
