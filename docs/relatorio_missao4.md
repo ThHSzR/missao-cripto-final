@@ -267,15 +267,63 @@ Arquivos atuais: `rsa.py` (primitivas funcionais), `demo_thiago.py` (exemplo com
 
 **Pendente — Mateus:** integrar a geração de chaves, organizar a execução conjunta, realizar testes de ponta a ponta, registrar ambiente e resultados finais. Os números acima são da parte isolada de Thiago, não de uma integração do grupo.
 
-## 5. Comparação com biblioteca real — Marini (estrutura pendente)
+## 5. Comparação com biblioteca real — Marini (concluída)
 
-Comparar, após implementação, o RSA de livro-texto com um esquema de biblioteca criptográfica mantida, como RSA-OAEP com chaves adequadas. Registrar biblioteca e versão, codificação, padding, tamanho de chave, limites de mensagem, erros e resultados de testes. A medição de desempenho, se feita, exige condições comparáveis e registro do método. A API didática por byte não é equivalente a RSA-OAEP.
+### 5.1. Configuração e experimentos executados
 
-**Pendente — Marini:** implementar `rsa_library.py`, executar a comparação e redigir a análise. Não há resultados de biblioteca neste relatório.
+Para contrastar a implementação didática de RSA (livro-texto) com práticas adotadas em sistemas de produção, foi desenvolvido o módulo `rsa_library.py` utilizando a biblioteca Python **`cryptography`** (versão **50.0.2**), executada em **Windows** com **Python 3.13.14**. A biblioteca encapsula primitivas auditadas e implementadas em código nativo (OpenSSL/Rust), adotando o esquema **RSA-OAEP** (*Optimal Asymmetric Encryption Padding*) conforme a RFC 8017.
 
-## 6. Conclusão — Marini (provisória)
+A implementação real foi configurada com chaves de **2048 bits**, expoente público padrão $e = 65537$, preenchimento **OAEP** com função de geração de máscara **MGF1** e função hash **SHA-256**. Os testes utilizaram a mesma entrada textual validada na versão educacional (`"Olá, Bob!"`, 10 bytes em UTF-8), com medições de tempo registradas via `time.perf_counter()` em execução única no ambiente local, verificando cinco comportamentos críticos:
 
-A parte implementada demonstra a reversibilidade matemática da cifragem RSA no exemplo de números pequenos. Isso não estabelece confidencialidade prática no SecureDocs. Para o cenário de Mallory, a autenticidade da chave pública é essencial; proteção de documentos reais também exige mecanismos adicionais. A conclusão final depende da comparação com biblioteca e da integração ainda pendentes.
+1. **Reversibilidade, codificação e tempos observados:** a mensagem em UTF-8 foi cifrada em um único bloco de **256 bytes** (tamanho fixo do módulo de 2048 bits) e decifrada integralmente como `'Olá, Bob!'`. No ambiente testado, a geração do par de chaves levou **46,48 ms**, a cifragem levou **1,193 ms** e a decifragem levou **1,569 ms**. Como o código didático opera sobre módulo de 12 bits em Python puro e a biblioteca opera sobre 2048 bits em código nativo com *padding*, esses tempos servem como registro empírico do custo prático de uma biblioteca real, e não como *benchmark* direto entre implementações equivalentes.
+2. **Segurança semântica (não determinismo):** a cifragem repetida de `"Olá, Bob!"` com a mesma chave pública gerou dois textos cifrados completamente distintos — a primeira cifra iniciou com `0b133f99a9ba2b56...` e a segunda com `46764c630f82f70b...` (`cifra_1 != cifra_2` retornou `True`), ambas recuperando o texto original na decifragem. Isso ocorre porque o OAEP introduz aleatoriedade criptográfica antes da exponenciação modular.
+3. **Limite de tamanho da mensagem:** para RSA-2048 com OAEP-SHA256, o limite máximo de dados cifráveis em um único bloco é dado por $k - 2 \cdot hLen - 2 = 256 - 2(32) - 2 = 190\text{ bytes}$. O teste confirmou sucesso com **190 bytes** e rejeição imediata com a exceção `ValueError: Encryption failed` ao tentar cifrar **191 bytes**.
+4. **Rejeição de cifra adulterada:** ao inverter 1 bit do primeiro byte do texto cifrado (simulando interferência de Mallory em trânsito), a decifragem falhou explicitamente com `ValueError: Decryption failed`, impedindo que dados corrompidos fossem aceitos silenciosamente.
+5. **Serialização padronizada:** a chave pública foi exportada no formato **PEM** (`SubjectPublicKeyInfo`), padrão utilizado para intercâmbio e armazenamento em sistemas reais.
+
+### 5.2. Tabela comparativa: RSA educacional vs. `cryptography` (RSA-OAEP)
+
+| Critério | Implementação educacional (`keygen.py` / `rsa.py`) | Biblioteca real (`rsa_library.py` — `cryptography 50.0.2`) |
+| :--- | :--- | :--- |
+| **Tamanho da chave** | 12 bits no exemplo ($p=61, q=53, n=3233$); fatoração trivial. | 2048 bits (mínimo atual recomendado pelo NIST); fatoração computacionalmente inviável. |
+| **Expoente público ($e$)** | Escolhido manualmente ($e = 17$). | Padrão de mercado fixo ($e = 65537$). |
+| **Codificação da entrada** | Inteiros ou cifragem independente **byte a byte** em UTF-8 (10 inteiros para `"Olá, Bob!"`). | Bloco único de `bytes` com saída fixa de 256 bytes, independente do tamanho da entrada até o limite. |
+| **Padding / Aleatoriedade** | Nenhum (RSA determinístico de livro-texto). Bytes iguais sempre geram a mesma cifra. | OAEP com MGF1 e SHA-256 (probabilístico). Duas cifragens de `"Olá, Bob!"` geraram cifras totalmente distintas. |
+| **Limite de mensagem** | Cada bloco (byte) deve ser menor que $n$; mensagens maiores são fatiadas byte a byte sem encadeamento seguro. | Máximo de **190 bytes** por operação (RSA-2048 + SHA-256); 191 bytes dispararam `ValueError: Encryption failed`. |
+| **Tratamento de adulteração** | Alterações na cifra geram valores numéricos arbitrários (maleabilidade multiplicativa) sem erro explícito. | Alteração de 1 bit na cifra invalidou a verificação OAEP e lançou `ValueError: Decryption failed`. |
+| **Troca de chaves** | Tuplas numéricas em memória `(e, n)` e `(d, n)`. | Serialização padronizada em **PEM** (`SubjectPublicKeyInfo`). |
+| **Proteção contra canais laterais** | Inexistente (aritmética simples em Python). | Implementações em tempo constante e *blinding* contra ataques de temporização. |
+| **Adequação ao SecureDocs** | Apenas didática; insegura contra qualquer atacante real. | Adequada para **troca de chaves simétricas** (criptografia híbrida), não para cifrar documentos inteiros. |
+
+### 5.3. Implicações para a arquitetura do SecureDocs
+
+A comparação evidencia que a API didática por byte não é equivalente ao RSA-OAEP: cifrar byte a byte sem *padding* expõe padrões de frequência e permite ataques de texto claro escolhido. Por outro lado, o limite de 190 bytes comprovado experimentalmente demonstra por que o RSA não é utilizado diretamente para cifrar contratos ou relatórios financeiros inteiros no SecureDocs. Em produção, a solução adequada é a **criptografia híbrida**: Alice gera uma chave de sessão aleatória (por exemplo, AES-256), cifra o documento com essa chave simétrica (em modo autenticado, como AES-GCM) e utiliza o **RSA-OAEP** apenas para cifrar e transportar a chave de sessão de forma segura até Bob.
+
+## 6. Conclusão — Marini (concluída)
+
+A realização da Missão 4 permitiu compreender, na teoria e na prática, como a criptografia assimétrica responde ao problema da distribuição de chaves sem contato prévio entre Alice e Bob. A implementação educacional em Python validou o funcionamento matemático do RSA — desde a escolha dos primos, o cálculo de $n$ e $\varphi(n)$ e a determinação dos expoentes $e$ e $d$, até a reversibilidade da cifragem e decifragem.
+
+Entretanto, a comparação experimental com a biblioteca `cryptography 50.0.2` demonstrou a distância entre um protótipo didático e um sistema apto para produção. O RSA de livro-texto com primos pequenos e cifragem determinística byte a byte é vulnerável à fatoração trivial, análise de frequência e maleabilidade. Já o RSA-OAEP com chaves de 2048 bits garantiu segurança semântica, rejeição explícita de cifras adulteradas (`ValueError: Decryption failed`), serialização padronizada em PEM e execução rápida em operações pontuais (1,193 ms na cifragem e 1,569 ms na decifragem), mas impôs um limite rígido de 190 bytes por bloco — confirmando que o RSA deve operar em conjunto com algoritmos simétricos em uma arquitetura de **criptografia híbrida** para proteger os documentos do SecureDocs.
+
+Por fim, o cenário de ameaça controlado por Mallory evidencia que o RSA isolado não resolve completamente o problema de segurança. Se Mallory interceptar a comunicação inicial e substituir a chave pública de Bob pela sua própria (ataque *Man-in-the-Middle*), Alice cifrará o documento para o invasor sem perceber. Portanto, para garantir confidencialidade, integridade, autenticidade e não repúdio no SecureDocs, o uso de RSA-OAEP na troca de chaves precisa ser complementado por **autenticação de chaves públicas** (via certificados digitais e infraestrutura de chaves públicas — PKI) e por **assinaturas digitais**, garantindo que Alice saiba com certeza que a chave pertence a Bob e que nenhum documento foi alterado em trânsito.
+
+## 7. Referências bibliográficas
+
+BARKER, E. *Recommendation for Key Management: Part 1 – General*. NIST Special Publication 800-57 Part 1 Rev. 5. Gaithersburg: National Institute of Standards and Technology, 2020. Disponível em: https://doi.org/10.6028/NIST.SP.800-57pt1r5. Acesso em: 30 nov. 2026.
+
+DIFFIE, W.; HELLMAN, M. New directions in cryptography. *IEEE Transactions on Information Theory*, v. 22, n. 6, p. 644–654, 1976.
+
+MORIARTY, K. et al. *PKCS #1: RSA Cryptography Specifications Version 2.2*. RFC 8017, 2016. Disponível em: https://www.rfc-editor.org/rfc/rfc8017.html. Acesso em: 30 nov. 2026.
+
+O CRIPTOSSISTEMA RSA – Rivest, Shamir e Adleman. Material de aula (slides). Pontifícia Universidade Católica de Goiás.
+
+PYCA. *Cryptography Documentation — RSA*. Python Cryptographic Authority, 2026. Disponível em: https://cryptography.io/en/latest/hazmat/primitives/asymmetric/rsa/. Acesso em: 30 nov. 2026.
+
+RIVEST, R. L.; SHAMIR, A.; ADLEMAN, L. A method for obtaining digital signatures and public-key cryptosystems. *Communications of the ACM*, Nova York, v. 21, n. 2, p. 120–126, fev. 1978.
+
+STALLINGS, W. *Criptografia e segurança de redes*: princípios e práticas. 6. ed. São Paulo: Pearson Education do Brasil, 2015.
+
+TECHSECURE/SECUREDOCS. *Missão 4 — O problema da distribuição de chaves*. Enunciado `4_M_PBL_Assimetrica.pdf`, material fornecido pela disciplina, 2026.
 
 ## 7. Referências bibliográficas — lista inicial a completar
 
@@ -522,4 +570,141 @@ def gerar_chaves(p=None, q=None, e=None, verbose=False):
 if __name__ == "__main__":
     # Exemplo combinado com o grupo: p = 61, q = 53, e = 17
     gerar_chaves(61, 53, 17, verbose=True)
+```
+
+## Apêndice F — Implementação com biblioteca real por Marini: rsa_library.py
+
+```python
+
+"""
+Implementação de RSA utilizando uma biblioteca criptográfica real (cryptography)
+para comparação com a versão educacional do projeto SecureDocs — Missão 4.
+"""
+
+import platform
+import time
+import cryptography
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import padding, rsa
+
+
+def gerar_chaves_reais(tamanho_chave: int = 2048):
+    """Gera um par de chaves RSA (privada e pública) com parâmetros seguros."""
+    inicio = time.perf_counter()
+    chave_privada = rsa.generate_private_key(
+        public_exponent=65537,
+        key_size=tamanho_chave,
+    )
+    tempo_ms = (time.perf_counter() - inicio) * 1000
+    chave_publica = chave_privada.public_key()
+    return chave_privada, chave_publica, tempo_ms
+
+
+def criar_padding_oaep():
+    """Retorna a configuração padrão recomendada: OAEP com SHA-256 e MGF1."""
+    return padding.OAEP(
+        mgf=padding.MGF1(algorithm=hashes.SHA256()),
+        algorithm=hashes.SHA256(),
+        label=None,
+    )
+
+
+def cifrar_mensagem(chave_publica, mensagem: bytes) -> bytes:
+    """Cifra bytes usando RSA-OAEP (SHA-256)."""
+    return chave_publica.encrypt(mensagem, criar_padding_oaep())
+
+
+def decifrar_mensagem(chave_privada, texto_cifrado: bytes) -> bytes:
+    """Decifra bytes usando RSA-OAEP (SHA-256)."""
+    return chave_privada.decrypt(texto_cifrado, criar_padding_oaep())
+
+
+def exportar_chave_publica_pem(chave_publica) -> str:
+    """Serializa a chave pública no formato PEM (padrão para troca/armazenamento)."""
+    pem = chave_publica.public_bytes(
+        encoding=serialization.Encoding.PEM,
+        format=serialization.PublicFormat.SubjectPublicKeyInfo,
+    )
+    return pem.decode("utf-8")
+
+
+def executar_demonstracao():
+    print("=== Ambiente de Execução ===")
+    print(f"Python: {platform.python_version()} | SO: {platform.system()}")
+    print(f"Biblioteca cryptography: {cryptography.__version__}\n")
+
+    # 1. Geração de chaves (2048 bits, e = 65537)
+    tamanho_chave = 2048
+    chave_privada, chave_publica, tempo_geracao_ms = gerar_chaves_reais(tamanho_chave)
+    print("=== 1. Geração de Chaves ===")
+    print(f"Tamanho da chave: {tamanho_chave} bits | Expoente público (e): 65537")
+    print(f"Tempo de geração: {tempo_geracao_ms:.2f} ms\n")
+
+    # 2. Cifragem e decifragem com a mesma mensagem do teste didático
+    mensagem_texto = "Olá, Bob!"
+    mensagem_bytes = mensagem_texto.encode("utf-8")
+
+    inicio_enc = time.perf_counter()
+    cifra_1 = cifrar_mensagem(chave_publica, mensagem_bytes)
+    tempo_enc_ms = (time.perf_counter() - inicio_enc) * 1000
+
+    inicio_dec = time.perf_counter()
+    recuperada_bytes = decifrar_mensagem(chave_privada, cifra_1)
+    tempo_dec_ms = (time.perf_counter() - inicio_dec) * 1000
+    recuperada_texto = recuperada_bytes.decode("utf-8")
+
+    assert recuperada_texto == mensagem_texto, "Falha na recuperação da mensagem!"
+
+    print("=== 2. Cifragem e Decifragem (RSA-OAEP + SHA-256) ===")
+    print(f"Mensagem original: {mensagem_texto!r} ({len(mensagem_bytes)} bytes UTF-8)")
+    print(f"Tamanho do texto cifrado: {len(cifra_1)} bytes (fixo ao módulo de 2048 bits)")
+    print(f"Cifra 1 (hex, 32 bytes iniciais): {cifra_1[:32].hex()}...")
+    print(f"Mensagem decifrada: {recuperada_texto!r}")
+    print(f"Tempo cifragem: {tempo_enc_ms:.3f} ms | Tempo decifragem: {tempo_dec_ms:.3f} ms\n")
+
+    # 3. Teste de aleatoriedade do padding OAEP (segurança semântica)
+    cifra_2 = cifrar_mensagem(chave_publica, mensagem_bytes)
+    print("=== 3. Segurança Semântica (Não Determinismo) ===")
+    print(f"Cifra 2 (hex, 32 bytes iniciais): {cifra_2[:32].hex()}...")
+    print(f"Mesma mensagem gerou cifras diferentes? {cifra_1 != cifra_2}")
+    assert cifra_1 != cifra_2, "OAEP deveria produzir cifras diferentes!"
+    assert decifrar_mensagem(chave_privada, cifra_2) == mensagem_bytes
+    print()
+
+    # 4. Teste do limite máximo de bytes da mensagem
+    # Fórmula OAEP: k - 2 * hLen - 2 = 256 - 2*32 - 2 = 190 bytes
+    limite_oaep = (tamanho_chave // 8) - 2 * hashes.SHA256.digest_size - 2
+    print("=== 4. Limite de Tamanho de Mensagem ===")
+    print(f"Limite teórico para RSA-2048 + OAEP-SHA256: {limite_oaep} bytes")
+
+    msg_no_limite = b"A" * limite_oaep
+    cifra_limite = cifrar_mensagem(chave_publica, msg_no_limite)
+    assert decifrar_mensagem(chave_privada, cifra_limite) == msg_no_limite
+    print(f"Teste com {limite_oaep} bytes: SUCESSO")
+
+    msg_excedente = b"A" * (limite_oaep + 1)
+    try:
+        cifrar_mensagem(chave_publica, msg_excedente)
+    except ValueError as erro:
+        print(f"Teste com {limite_oaep + 1} bytes: REJEITADO ({type(erro).__name__}: {erro})\n")
+
+    # 5. Teste de adulteração do texto cifrado (cenário Mallory)
+    print("=== 5. Detecção de Adulteração na Cifra ===")
+    cifra_adulterada = bytearray(cifra_1)
+    cifra_adulterada[0] ^= 0x01  # Inverte 1 bit do primeiro byte
+    try:
+        decifrar_mensagem(chave_privada, bytes(cifra_adulterada))
+    except ValueError as erro:
+        print(f"Cifra alterada em 1 bit: REJEITADA ({type(erro).__name__}: {erro})\n")
+
+    # 6. Exemplo de chave pública serializada em PEM
+    print("=== 6. Serialização Padrão (PEM) ===")
+    pem = exportar_chave_publica_pem(chave_publica)
+    linhas = pem.strip().splitlines()
+    print(f"{linhas[0]}\n{linhas[1]}\n...\n{linhas[-1]}")
+
+
+if __name__ == "__main__":
+    executar_demonstracao()
+
 ```
